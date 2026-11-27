@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Shopify Master Logs — Multi-Store Audit Dashboard</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar__brand">
+        <span class="topbar__logo">ML</span>
+        <div>
+          <h1>Centralized Shopify Master Logs</h1>
+          <p class="topbar__subtitle">Multi-Store Activity, Actor Attribution &amp; Audit Trail (IST / Asia/Kolkata)</p>
+        </div>
+      </div>
+
+      <div class="topbar__actions">
+        <span id="sseStatus" class="status-pill status-pill--connecting">SSE Connecting...</span>
+        <button type="button" id="btnSeedDemo" class="btn btn--secondary">Seed Multi-Store Demo</button>
+        <button type="button" id="btnOpenConnect" class="btn btn--primary">+ Connect Store</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="summary-grid" aria-label="Audit summary metrics">
+        <article class="metric-card">
+          <span class="metric-card__label">Total Activities</span>
+          <strong id="metricTotal" class="metric-card__value">0</strong>
+        </article>
+        <article class="metric-card">
+          <span class="metric-card__label">Connected Stores</span>
+          <strong id="metricStores" class="metric-card__value">0</strong>
+        </article>
+        <article class="metric-card metric-card--warn">
+          <span class="metric-card__label">Unknown Actor Attribution</span>
+          <strong id="metricUnknown" class="metric-card__value">0</strong>
+        </article>
+        <article class="metric-card">
+          <span class="metric-card__label">Field Diffs Captured</span>
+          <strong id="metricDiffs" class="metric-card__value">0</strong>
+        </article>
+        <article class="metric-card">
+          <span class="metric-card__label">Open Dead-Letter Events</span>
+          <strong id="metricDlq" class="metric-card__value">0</strong>
+        </article>
+      </section>
+
+      <section class="panel stores-panel">
+        <div class="panel__header">
+          <h2>Connected Stores &amp; Event Sync</h2>
+          <span class="hint">Tokens &amp; secrets encrypted with AES-256-GCM at rest</span>
+        </div>
+        <div id="storesList" class="stores-chips"></div>
+      </section>
+
+      <section class="panel filters-panel" aria-label="Activity filters">
+        <div class="filters-grid">
+          <label class="field">
+            <span>Store</span>
+            <select id="filterStore">
+              <option value="">All connected stores</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Category</span>
+            <select id="filterCategory">
+              <option value="">All categories</option>
+              <option value="product">Products</option>
+              <option value="collection">Collections</option>
+              <option value="discount">Discounts</option>
+              <option value="theme_code">Themes &amp; Code</option>
+              <option value="page">Pages</option>
+              <option value="blog_article">Blogs &amp; Articles</option>
+              <option value="store_settings">Store Settings</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Action</span>
+            <select id="filterAction">
+              <option value="">All actions</option>
+              <option value="created">Created</option>
+              <option value="updated">Updated</option>
+              <option value="deleted">Deleted</option>
+              <option value="published">Published</option>
+              <option value="deployed">Deployed</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Actor Type</span>
+            <select id="filterActorType">
+              <option value="">All actor types</option>
+              <option value="staff">Staff</option>
+              <option value="app">App</option>
+              <option value="ci_pipeline">CI/CD Pipeline</option>
+              <option value="unknown">Unknown / Unsupplied</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>From (IST)</span>
+            <input type="datetime-local" id="filterFromIst" />
+          </label>
+
+          <label class="field">
+            <span>To (IST)</span>
+            <input type="datetime-local" id="filterToIst" />
+          </label>
+
+          <label class="field field--search">
+            <span>Search Resource / ID / Description</span>
+            <input type="search" id="filterSearch" placeholder="e.g. Coffee, 88001, deployed..." />
+          </label>
+
+          <div class="filters-actions">
+            <button type="button" id="btnResetFilters" class="btn btn--ghost">Reset</button>
+            <button type="button" id="btnExportCsv" class="btn btn--secondary">Export CSV</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel table-panel">
+        <div class="panel__header">
+          <h2>Activity Feed</h2>
+          <span id="paginationSummary" class="hint">Showing 0 results</span>
+        </div>
+
+        <div class="table-wrap">
+          <table class="activity-table">
+            <thead>
+              <tr>
+                <th>Timestamp (IST)</th>
+                <th>Store</th>
+                <th>Category &amp; Action</th>
+                <th>Resource &amp; Activity</th>
+                <th>Actor &amp; Attribution</th>
+                <th>Source / Surface</th>
+                <th>Diff</th>
+              </tr>
+            </thead>
+            <tbody id="activitiesBody">
+              <tr>
+                <td colspan="7" class="empty-cell">No activity logs recorded yet. Connect a store or click "Seed Multi-Store Demo".</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pagination-bar">
+          <button type="button" id="btnPrevPage" class="btn btn--ghost" disabled>Previous</button>
+          <button type="button" id="btnNextPage" class="btn btn--ghost" disabled>Next</button>
+        </div>
+      </section>
+
+      <section class="panel coverage-panel">
+        <div class="panel__header">
+          <h2>Prototype Coverage &amp; Platform Transparency</h2>
+          <span class="hint">Verified capabilities vs. proposed production integrations</span>
+        </div>
+        <div class="coverage-grid">
+          <div class="coverage-card">
+            <h3>Implemented in MVP</h3>
+            <ul>
+              <li><strong>Products, Collections &amp; Discounts:</strong> Shopify webhooks + snapshot-based before/after field diffs.</li>
+              <li><strong>Themes &amp; Code:</strong> Dual ingestion via Shopify theme webhooks + Git/CI deployment webhook (commit, branch, author, files).</li>
+              <li><strong>Actor Enrichment:</strong> Shopify Admin GraphQL <code>events</code> (<code>BasicEvent</code>) sync + explicit <code>Unknown / not supplied by event source</code> labeling.</li>
+              <li><strong>Reliability:</strong> HMAC verification, delivery idempotency, retry queue + Dead-Letter Queue replay, SSE live updates, CSV export.</li>
+            </ul>
+          </div>
+          <div class="coverage-card">
+            <h3>Platform Limitations &amp; Proposed Roadmap</h3>
+            <ul>
+              <li><strong>Actor Identity:</strong> Ordinary Shopify resource webhooks omit the human user; never assume store owner when absent.</li>
+              <li><strong>Before/After Values:</strong> Webhooks send current state only; diffs require prior stored snapshots (first-seen/untracked deletes remain unavailable).</li>
+              <li><strong>Theme Code Line Diffs:</strong> Shopify theme webhooks do not emit full Liquid code diffs; Git/CI webhooks supply commit-level diffs.</li>
+              <li><strong>Navigation / Staff &amp; Access / Store Settings:</strong> Proposed via scheduled GraphQL config snapshots and Shopify Plus Audit Events.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <aside id="detailDrawer" class="drawer" hidden aria-label="Activity detail view">
+      <div class="drawer__backdrop" id="drawerBackdrop"></div>
+      <div class="drawer__content">
+        <div class="drawer__header">
+          <div>
+            <h2 id="drawerTitle">Activity Details</h2>
+            <p id="drawerSubtitle" class="hint"></p>
+          </div>
+          <button type="button" id="btnCloseDrawer" class="btn btn--ghost">Close</button>
+        </div>
+        <div id="drawerBody" class="drawer__body"></div>
+      </div>
+    </aside>
+
+    <div id="connectModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="connectModalTitle">
+      <div class="modal__backdrop" id="connectBackdrop"></div>
+      <form id="connectForm" class="modal__card">
+        <div class="modal__header">
+          <h2 id="connectModalTitle">Connect Shopify Store</h2>
+          <button type="button" id="btnCloseConnect" class="btn btn--ghost">Close</button>
+        </div>
+        <label class="field">
+          <span>Store Display Name</span>
+          <input type="text" name="store_name" placeholder="e.g. mCaffeine Dev Store" required />
+        </label>
+        <label class="field">
+          <span>Shop Domain (.myshopify.com)</span>
+          <input type="text" name="shop_domain" placeholder="e.g. hx7zyp-0k.myshopify.com" required />
+        </label>
+        <label class="field">
+          <span>Admin API Access Token (optional, for Events API sync)</span>
+          <input type="password" name="access_token" placeholder="shpat_... or exchanged OAuth token" />
+        </label>
+        <label class="field">
+          <span>Webhook Signing Secret (optional override)</span>
+          <input type="password" name="webhook_secret" placeholder="Leave blank to use server default" />
+        </label>
+        <div class="modal__footer">
+          <button type="submit" class="btn btn--primary">Connect Store</button>
+        </div>
+      </form>
+    </div>
+
+    <script src="/app.js" defer></script>
+  </body>
+</html>

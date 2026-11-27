@@ -1,0 +1,17 @@
+{
+  "general": {
+    "accessibility": {
+      "skip_to_content": "Skip to content"
+    }
+  },
+  "sections": {
+    "multipurpose_listing": {
+      "previous": "Previous items",
+      "next": "Next items",
+      "sold_out": "Sold out",
+      "regular_price": "Regular price",
+      "sale_price": "Sale price",
+      "empty_design_mode": "Select a content source in the section settings to populate this listing."
+    }
+  }
+}

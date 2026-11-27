@@ -1,0 +1,121 @@
+{
+  "sections": {
+    "featured_products_listing": {
+      "type": "multipurpose-listing",
+      "settings": {
+        "content_type": "products",
+        "eyebrow": "Bestsellers",
+        "heading": "Coffee Skincare Favorites",
+        "subheading": "<p>Dynamically pulled from your selected Shopify collection.</p>",
+        "max_items": 8,
+        "enable_slider": true,
+        "show_arrows": true,
+        "desktop_columns": 4,
+        "tablet_columns": 3,
+        "mobile_card_width": "1.2",
+        "card_spacing": 16,
+        "image_ratio": "1/1",
+        "show_description": false,
+        "show_date": true,
+        "show_metafield_badge": true,
+        "show_view_all": true,
+        "cta_text": "Shop all products",
+        "background_color": "#FFFFFF",
+        "text_color": "#1A1A1A",
+        "card_background_color": "#F7F7F7",
+        "accent_color": "#1A1A1A",
+        "padding_top": 48,
+        "padding_bottom": 48
+      }
+    },
+    "featured_collections_listing": {
+      "type": "multipurpose-listing",
+      "settings": {
+        "content_type": "collections",
+        "eyebrow": "Explore by routine",
+        "heading": "Shop by Collection",
+        "subheading": "<p>Browse curated product categories.</p>",
+        "max_items": 6,
+        "enable_slider": true,
+        "show_arrows": true,
+        "desktop_columns": 3,
+        "tablet_columns": 2,
+        "mobile_card_width": "1.2",
+        "card_spacing": 20,
+        "image_ratio": "4/3",
+        "show_description": true,
+        "show_metafield_badge": true,
+        "show_view_all": true,
+        "cta_text": "All collections",
+        "cta_url": "/collections",
+        "background_color": "#FBF9F6",
+        "text_color": "#1A1A1A",
+        "card_background_color": "#FFFFFF",
+        "accent_color": "#3D2B1F",
+        "padding_top": 48,
+        "padding_bottom": 48
+      }
+    },
+    "journal_articles_listing": {
+      "type": "multipurpose-listing",
+      "settings": {
+        "content_type": "articles",
+        "eyebrow": "Editorial",
+        "heading": "From the Journal",
+        "subheading": "<p>Ingredient stories, routines, and skincare guides.</p>",
+        "max_items": 6,
+        "enable_slider": true,
+        "show_arrows": true,
+        "desktop_columns": 3,
+        "tablet_columns": 2,
+        "mobile_card_width": "1.2",
+        "card_spacing": 16,
+        "image_ratio": "16/9",
+        "show_description": true,
+        "show_date": true,
+        "show_metafield_badge": false,
+        "show_view_all": true,
+        "cta_text": "Read all articles",
+        "background_color": "#FFFFFF",
+        "text_color": "#1A1A1A",
+        "card_background_color": "#F5F5F5",
+        "accent_color": "#1A1A1A",
+        "padding_top": 48,
+        "padding_bottom": 48
+      }
+    },
+    "brand_pages_listing": {
+      "type": "multipurpose-listing",
+      "settings": {
+        "content_type": "pages",
+        "eyebrow": "Learn more",
+        "heading": "Brand Guides & About",
+        "subheading": "<p>Helpful pages configured via page blocks or navigation menu.</p>",
+        "max_items": 4,
+        "enable_slider": false,
+        "show_arrows": false,
+        "desktop_columns": 4,
+        "tablet_columns": 2,
+        "mobile_card_width": "1",
+        "card_spacing": 16,
+        "image_ratio": "4/3",
+        "show_description": true,
+        "show_date": false,
+        "show_metafield_badge": false,
+        "show_view_all": false,
+        "background_color": "#F7F7F7",
+        "text_color": "#1A1A1A",
+        "card_background_color": "#FFFFFF",
+        "accent_color": "#1A1A1A",
+        "padding_top": 48,
+        "padding_bottom": 48
+      }
+    }
+  },
+  "order": [
+    "featured_products_listing",
+    "featured_collections_listing",
+    "journal_articles_listing",
+    "brand_pages_listing"
+  ]
+}

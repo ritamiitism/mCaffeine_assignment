@@ -1,0 +1,114 @@
+{
+  "info": {
+    "name": "Shopify Product Management API (Part 2)",
+    "description": "Postman collection for testing Shopify Admin GraphQL product/inventory endpoints, HMAC-verified webhooks, and the Part 1 storefront sync bridge.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4000" },
+    { "key": "productId", "value": "1234567890" },
+    { "key": "locationId", "value": "gid://shopify/Location/1234567890" },
+    { "key": "webhookSecret", "value": "replace_with_your_webhook_signing_secret" },
+    { "key": "webhookHmac", "value": "replace_with_computed_base64_hmac" }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "GET Products (Cursor Pagination & Status Filter)",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/products?limit=10&status=ACTIVE",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "products"],
+          "query": [
+            { "key": "limit", "value": "10" },
+            { "key": "status", "value": "ACTIVE" },
+            { "key": "cursor", "value": "", "disabled": true }
+          ]
+        }
+      }
+    },
+    {
+      "name": "POST Create Product (With Variant & Inventory)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/products",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Naked & Raw Coffee Body Scrub\",\n  \"description\": \"Exfoliating Arabica coffee body scrub for smooth skin.\",\n  \"vendor\": \"mCaffeine\",\n  \"productType\": \"Body Care\",\n  \"tags\": [\"coffee\", \"scrub\", \"bestseller\"],\n  \"status\": \"ACTIVE\",\n  \"price\": \"449.00\",\n  \"compareAtPrice\": \"499.00\",\n  \"sku\": \"MC-SCRUB-100\",\n  \"inventoryQuantity\": 35,\n  \"locationId\": \"{{locationId}}\"\n}"
+        }
+      }
+    },
+    {
+      "name": "PUT Update Product, Variant Price & Inventory",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/products/{{productId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Naked & Raw Coffee Body Scrub (Updated)\",\n  \"status\": \"ACTIVE\",\n  \"price\": \"399.00\",\n  \"compareAtPrice\": \"499.00\",\n  \"inventoryQuantity\": 50,\n  \"locationId\": \"{{locationId}}\",\n  \"reason\": \"correction\"\n}"
+        }
+      }
+    },
+    {
+      "name": "POST Webhook products/update",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const raw = pm.request.body.raw || '';",
+              "const secret = pm.collectionVariables.get('webhookSecret') || '';",
+              "const hmac = CryptoJS.HmacSHA256(raw, secret).toString(CryptoJS.enc.Base64);",
+              "pm.collectionVariables.set('webhookHmac', hmac);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Shopify-Topic", "value": "products/update" },
+          { "key": "X-Shopify-Shop-Domain", "value": "your-dev-store.myshopify.com" },
+          { "key": "X-Shopify-Webhook-Id", "value": "wh-demo-event-001" },
+          { "key": "X-Shopify-Hmac-Sha256", "value": "{{webhookHmac}}" }
+        ],
+        "url": "{{baseUrl}}/api/webhooks/products-update",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"id\":1234567890,\"admin_graphql_api_id\":\"gid://shopify/Product/1234567890\",\"title\":\"Naked & Raw Coffee Body Scrub\",\"handle\":\"coffee-body-scrub\",\"status\":\"active\",\"vendor\":\"mCaffeine\",\"updated_at\":\"2026-11-27T16:45:00Z\",\"variants\":[{\"id\":987654321,\"price\":\"399.00\"}]}"
+        }
+      }
+    },
+    {
+      "name": "GET Recorded Webhook Events",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/webhooks/events?limit=20"
+      }
+    },
+    {
+      "name": "GET Storefront Sync Bridge (Part 1 Frontend Connection)",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/storefront/products?handles=coffee-body-scrub",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "storefront", "products"],
+          "query": [{ "key": "handles", "value": "coffee-body-scrub" }]
+        }
+      }
+    }
+  ]
+}

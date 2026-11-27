@@ -1,0 +1,22 @@
+{
+  "name": "shopify-centralized-master-logs",
+  "version": "1.0.0",
+  "description": "Part 3 MVP: Centralized multi-store Shopify activity & audit log system with SQLite migrations, HMAC verification, snapshot diffing, Shopify Events enrichment, Git/CI deploy tracking, SSE, and IST dashboard.",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node --no-warnings src/server.js",
+    "dev": "node --no-warnings --watch src/server.js",
+    "test": "node --no-warnings --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "mcaffeine_assignment": "file:..",
+    "zod": "^3.24.2"
+  }
+}
