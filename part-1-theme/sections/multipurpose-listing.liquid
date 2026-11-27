@@ -24,6 +24,10 @@
   if cta_href == blank
     if content_type == 'products' and section.settings.product_collection != blank
       assign cta_href = section.settings.product_collection.url
+    elsif content_type == 'products'
+      assign cta_href = routes.all_products_collection_url
+    elsif content_type == 'collections'
+      assign cta_href = routes.collections_url
     elsif content_type == 'articles' and section.settings.blog != blank
       assign cta_href = section.settings.blog.url
     endif
@@ -39,6 +43,8 @@
           assign product_source = section.settings.product_list
         elsif section.settings.product_collection != blank
           assign product_source = section.settings.product_collection.products
+        else
+          assign product_source = collections.all.products
         endif
       -%}
       {%- if product_source != blank -%}
@@ -61,7 +67,27 @@
       {%- endif -%}
 
     {%- when 'collections' -%}
-      {%- if section.settings.collection_list != blank -%}
+      {%- for block in section.blocks -%}
+        {%- if rendered_count >= max_items -%}{%- break -%}{%- endif -%}
+        {%- if block.type != 'collection_item' -%}{%- continue -%}{%- endif -%}
+        {%- assign target_col = block.settings.collection -%}
+        {%- if target_col == blank or target_col.title == blank -%}{%- continue -%}{%- endif -%}
+        {%- assign rendered_count = rendered_count | plus: 1 -%}
+        <li class="mpl-item" data-mpl-item {{ block.shopify_attributes }}>
+          {%- render 'multipurpose-listing-card',
+            card_type: 'collection',
+            item: target_col,
+            block: block,
+            show_description: show_description,
+            show_date: show_date,
+            show_metafield_badge: show_metafield_badge,
+            sizes_attr: sizes_attr,
+            image_ratio: image_ratio
+          -%}
+        </li>
+      {%- endfor -%}
+
+      {%- if rendered_count == 0 and section.settings.collection_list != blank -%}
         {%- for collection in section.settings.collection_list -%}
           {%- if rendered_count >= max_items -%}{%- break -%}{%- endif -%}
           {%- if collection == blank or collection.title == blank -%}{%- continue -%}{%- endif -%}
@@ -78,11 +104,28 @@
             -%}
           </li>
         {%- endfor -%}
+      {%- elsif rendered_count == 0 -%}
+        {%- for collection in collections -%}
+          {%- if rendered_count >= max_items -%}{%- break -%}{%- endif -%}
+          {%- if collection == blank or collection.title == blank or collection.handle == 'frontpage' -%}{%- continue -%}{%- endif -%}
+          {%- assign rendered_count = rendered_count | plus: 1 -%}
+          <li class="mpl-item" data-mpl-item>
+            {%- render 'multipurpose-listing-card',
+              card_type: 'collection',
+              item: collection,
+              show_description: show_description,
+              show_date: show_date,
+              show_metafield_badge: show_metafield_badge,
+              sizes_attr: sizes_attr,
+              image_ratio: image_ratio
+            -%}
+          </li>
+        {%- endfor -%}
       {%- endif -%}
 
     {%- when 'articles' -%}
-      {%- assign selected_blog = section.settings.blog -%}
-      {%- if selected_blog != blank -%}
+      {%- assign selected_blog = section.settings.blog | default: blogs['news'] -%}
+      {%- if selected_blog != blank and selected_blog.articles.size > 0 -%}
         {%- for article in selected_blog.articles -%}
           {%- if rendered_count >= max_items -%}{%- break -%}{%- endif -%}
           {%- if article == blank or article.title == blank -%}{%- continue -%}{%- endif -%}
@@ -131,6 +174,23 @@
             {%- render 'multipurpose-listing-card',
               card_type: 'page',
               item: link.object,
+              show_description: show_description,
+              show_date: show_date,
+              show_metafield_badge: show_metafield_badge,
+              sizes_attr: sizes_attr,
+              image_ratio: image_ratio
+            -%}
+          </li>
+        {%- endfor -%}
+      {%- elsif rendered_count == 0 -%}
+        {%- for page_item in pages -%}
+          {%- if rendered_count >= max_items -%}{%- break -%}{%- endif -%}
+          {%- if page_item == blank or page_item.title == blank -%}{%- continue -%}{%- endif -%}
+          {%- assign rendered_count = rendered_count | plus: 1 -%}
+          <li class="mpl-item" data-mpl-item>
+            {%- render 'multipurpose-listing-card',
+              card_type: 'page',
+              item: page_item,
               show_description: show_description,
               show_date: show_date,
               show_metafield_badge: show_metafield_badge,
@@ -192,7 +252,7 @@
           </div>
 
           <div class="mpl-header__actions">
-            {%- if show_view_all and section.settings.cta_text != blank and cta_href != blank -%}
+            {%- if show_view_all and section.settings.cta_text != blank and cta_href != blank and rendered_count > 0 -%}
               <a class="mpl-view-all" href="{{ cta_href }}">
                 <span>{{ section.settings.cta_text | escape }}</span>
                 <svg
@@ -245,7 +305,7 @@
             <ul class="mpl-track mpl-track--placeholder" role="list">
               {%- for i in (1..desktop_cols) -%}
                 <li class="mpl-item">
-                  <article class="mpl-card mpl-card--placeholder">
+                  <article class="mpl-card mpl-card--placeholder" style="cursor: default; pointer-events: none;">
                     <div
                       class="mpl-card__media mpl-card__media--placeholder"
                       style="--mpl-card-ratio: {{ image_ratio }};"
@@ -605,6 +665,32 @@
     }
   ],
   "blocks": [
+    {
+      "type": "collection_item",
+      "name": "Collection card",
+      "settings": [
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection"
+        },
+        {
+          "type": "image_picker",
+          "id": "custom_image",
+          "label": "Custom image override (optional)"
+        },
+        {
+          "type": "text",
+          "id": "custom_title",
+          "label": "Custom title override (optional)"
+        },
+        {
+          "type": "textarea",
+          "id": "custom_excerpt",
+          "label": "Custom description override (optional)"
+        }
+      ]
+    },
     {
       "type": "page_item",
       "name": "Page card",

@@ -33,10 +33,20 @@
       endif
     when 'collection'
       assign card_title = item.title
+      if block != blank and block.settings.custom_title != blank
+        assign card_title = block.settings.custom_title
+      endif
       assign card_url = item.url
       assign card_image = item.featured_image
-      if show_description and item.description != blank
-        assign card_description = item.description | strip_html | strip | truncatewords: 20
+      if block != blank and block.settings.custom_image != blank
+        assign card_image = block.settings.custom_image
+      endif
+      if show_description
+        if block != blank and block.settings.custom_excerpt != blank
+          assign card_description = block.settings.custom_excerpt | strip_html | strip | truncatewords: 20
+        elsif item.description != blank
+          assign card_description = item.description | strip_html | strip | truncatewords: 20
+        endif
       endif
       if show_metafield_badge and item.metafields.custom.collection_tagline != blank
         assign card_badge = item.metafields.custom.collection_tagline.value
@@ -131,12 +141,12 @@
     {%- endif -%}
 
     <h3 class="mpl-card__title">
-      {%- if card_url != blank -%}
+      {%- if card_url != blank and card_url != '#' -%}
         <a class="mpl-card__link" href="{{ card_url }}">
           {{ card_title | escape }}
         </a>
       {%- else -%}
-        <span>{{ card_title | escape }}</span>
+        <span class="mpl-card__title-text">{{ card_title | escape }}</span>
       {%- endif -%}
     </h3>
 
