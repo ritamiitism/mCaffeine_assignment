@@ -1,27 +1,11 @@
 {
   "sections": {
-    "collection_curated_listing": {
-      "type": "multipurpose-listing",
-      "settings": {
-        "content_type": "collections",
-        "eyebrow": "{{ collection.metafields.custom.collection_tagline.value }}",
-        "heading": "More Collections to Explore",
-        "subheading": "<p>{{ collection.description }}</p>",
-        "max_items": 6,
-        "enable_slider": true,
-        "show_arrows": true,
-        "desktop_columns": 3,
-        "tablet_columns": 2,
-        "mobile_card_width": "1.2",
-        "card_spacing": 16,
-        "image_ratio": "4/3",
-        "show_description": true,
-        "show_metafield_badge": true,
-        "show_view_all": false
-      }
+    "main_collection": {
+      "type": "main-collection",
+      "settings": {}
     }
   },
   "order": [
-    "collection_curated_listing"
+    "main_collection"
   ]
 }

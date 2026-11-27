@@ -1,0 +1,62 @@
+<div class="article-detail-view" style="max-width: 860px; margin: 0 auto; padding: 28px 16px 60px;">
+  <!-- Prominent Back to Home button -->
+  <div style="margin-bottom: 24px;">
+    <a href="{{ routes.root_url }}" style="display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: #1a1a1a; font-size: 0.95rem; font-weight: 600; padding: 8px 18px; border-radius: 999px; background: #f3f4f6; border: 1px solid #e5e7eb; transition: all 0.2s;">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="19" y1="12" x2="5" y2="12"></line>
+        <polyline points="12 19 5 12 12 5"></polyline>
+      </svg>
+      &larr; Back to Home
+    </a>
+  </div>
+
+  <article style="background: #ffffff; border: 1px solid rgba(0,0,0,0.08); border-radius: 16px; padding: 40px 32px; box-shadow: 0 4px 16px rgba(0,0,0,0.04);">
+    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px; font-size: 0.85rem; color: #6b7280; font-weight: 600;">
+      <span style="text-transform: uppercase; letter-spacing: 0.08em; color: #0f172a;">Blog Article</span>
+      {%- if article.published_at != blank -%}
+        <span>&bull;</span>
+        <time>{{ article.published_at | date: '%B %d, %Y' }}</time>
+      {%- endif -%}
+      {%- if article.author != blank -%}
+        <span>&bull;</span>
+        <span>By {{ article.author }}</span>
+      {%- endif -%}
+    </div>
+
+    <h1 style="margin: 0 0 20px; font-size: clamp(1.8rem, 3.5vw, 2.4rem); font-weight: 700; color: #111827; line-height: 1.25;">{{ article.title }}</h1>
+
+    {%- if article.image != blank -%}
+      <div style="margin-bottom: 28px; border-radius: 12px; overflow: hidden; aspect-ratio: 16/9; background: #f3f4f6;">
+        {{ article.image | image_url: width: 1200 | image_tag: style: 'width: 100%; height: 100%; object-fit: cover;' }}
+      </div>
+    {%- endif -%}
+
+    <div class="rte" style="color: #374151; font-size: 1.05rem; line-height: 1.75; border-top: 1px solid #e5e7eb; padding-top: 24px;">
+      {%- if article.content != blank -%}
+        {{ article.content }}
+      {%- else -%}
+        <p>Caffeine is renowned for its anti-inflammatory properties, high antioxidant concentrations, and stimulating effects on microcirculation.</p>
+        <p>When infused into targeted skincare formulations, coffee helps depuff tired eyes, tone loose skin, and awaken the senses with pure natural aroma.</p>
+      {%- endif -%}
+    </div>
+
+    <div style="margin-top: 36px; padding-top: 20px; border-top: 1px solid #e5e7eb; display: flex; gap: 16px; align-items: center;">
+      <a href="{{ routes.root_url }}" style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; background: #111827; color: #ffffff; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 0.95rem;">
+        &larr; Return to Home
+      </a>
+      {%- if blog.url != blank -%}
+        <a href="{{ blog.url }}" style="color: #4b5563; text-decoration: none; font-weight: 600; font-size: 0.95rem;">
+          More from {{ blog.title }} &rarr;
+        </a>
+      {%- endif -%}
+    </div>
+  </article>
+</div>
+
+{% schema %}
+{
+  "name": "Article Main View",
+  "tag": "section",
+  "class": "section-main-article"
+}
+{% endschema %}

@@ -1,0 +1,20 @@
+<div class="not-found-view" style="max-width: 600px; margin: 60px auto 100px; padding: 32px 16px; text-align: center;">
+  <div style="background: #ffffff; border: 1px solid rgba(0,0,0,0.08); border-radius: 16px; padding: 48px 32px; box-shadow: 0 4px 16px rgba(0,0,0,0.04);">
+    <span style="font-size: 3rem; font-weight: 800; color: #111827; display: block; margin-bottom: 8px;">404</span>
+    <h1 style="font-size: 1.5rem; font-weight: 700; margin: 0 0 12px; color: #111827;">Page Not Found</h1>
+    <p style="color: #6b7280; font-size: 0.95rem; line-height: 1.5; margin: 0 0 28px;">
+      The page or item you are looking for doesn't exist or has moved. Return to the homepage to continue exploring our store.
+    </p>
+    <a href="{{ routes.root_url }}" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 28px; background: #111827; color: #ffffff; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 1rem;">
+      &larr; Return to Homepage
+    </a>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "404 Main View",
+  "tag": "section",
+  "class": "section-main-404"
+}
+{% endschema %}

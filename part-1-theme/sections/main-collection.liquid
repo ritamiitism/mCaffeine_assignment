@@ -1,0 +1,82 @@
+<div class="collection-detail-view" style="max-width: 1200px; margin: 0 auto; padding: 28px 16px 60px;">
+  <!-- Direct, prominent Back to Home button -->
+  <div style="margin-bottom: 24px;">
+    <a href="{{ routes.root_url }}" style="display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: #1a1a1a; font-size: 0.95rem; font-weight: 600; padding: 8px 18px; border-radius: 999px; background: #f3f4f6; border: 1px solid #e5e7eb; transition: all 0.2s;">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="19" y1="12" x2="5" y2="12"></line>
+        <polyline points="12 19 5 12 12 5"></polyline>
+      </svg>
+      &larr; Back to Home
+    </a>
+  </div>
+
+  <!-- Collection Banner / Header -->
+  <div style="background: #ffffff; border: 1px solid rgba(0,0,0,0.08); border-radius: 16px; padding: 36px 32px; margin-bottom: 32px; box-shadow: 0 4px 16px rgba(0,0,0,0.04);">
+    <span style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #6b7280;">Collection</span>
+    <h1 style="margin: 8px 0 12px; font-size: clamp(1.8rem, 3.5vw, 2.4rem); font-weight: 700; color: #111827;">{{ collection.title }}</h1>
+    
+    {%- if collection.metafields.custom.collection_tagline != blank -%}
+      <div style="margin-bottom: 12px;">
+        <span style="display: inline-block; padding: 4px 12px; border-radius: 999px; background: #0f172a; color: #ffffff; font-size: 0.78rem; font-weight: 600;">
+          {{ collection.metafields.custom.collection_tagline.value }}
+        </span>
+      </div>
+    {%- endif -%}
+
+    {%- if collection.description != blank -%}
+      <div style="color: #4b5563; font-size: 1rem; line-height: 1.6; max-width: 75ch;">
+        {{ collection.description }}
+      </div>
+    {%- else -%}
+      <p style="color: #6b7280; font-size: 0.95rem; margin: 0;">Explore our curated selection of caffeinated care products in this category.</p>
+    {%- endif -%}
+  </div>
+
+  <!-- Products in Collection -->
+  {%- assign items_to_show = collection.products -%}
+  {%- if items_to_show == blank or items_to_show.size == 0 -%}
+    {%- assign items_to_show = collections.all.products -%}
+  {%- endif -%}
+
+  {%- if items_to_show != blank and items_to_show.size > 0 -%}
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 24px;">
+      {%- for prod in items_to_show limit: 8 -%}
+        <div style="background: #ffffff; border: 1px solid rgba(0,0,0,0.08); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; transition: transform 0.2s;">
+          <a href="{{ prod.url }}" style="aspect-ratio: 1/1; background: #f8f8f8; display: block; overflow: hidden;">
+            {%- if prod.featured_image != blank -%}
+              {{ prod.featured_image | image_url: width: 600 | image_tag: style: 'width: 100%; height: 100%; object-fit: cover;' }}
+            {%- else -%}
+              <div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: #9ca3af; font-size: 0.9rem;">Product Image</div>
+            {%- endif -%}
+          </a>
+          <div style="padding: 16px; display: flex; flex-direction: column; flex-grow: 1; gap: 8px;">
+            <h3 style="margin: 0; font-size: 1rem; font-weight: 600; line-height: 1.35;">
+              <a href="{{ prod.url }}" style="color: #111827; text-decoration: none;">{{ prod.title }}</a>
+            </h3>
+            <div style="font-weight: 700; color: #111827; margin-top: auto;">{{ prod.price | money }}</div>
+          </div>
+        </div>
+      {%- endfor -%}
+    </div>
+  {%- else -%}
+    <div style="background: #f9fafb; border: 1px dashed #d1d5db; border-radius: 12px; padding: 48px; text-align: center;">
+      <p style="color: #4b5563; font-size: 1.05rem; margin: 0 0 16px;">No products found in this category yet.</p>
+      <a href="{{ routes.root_url }}" style="display: inline-block; padding: 10px 20px; background: #111827; color: #ffffff; text-decoration: none; border-radius: 8px; font-weight: 600;">Back to Home</a>
+    </div>
+  {%- endif -%}
+
+  <!-- Bottom Return Button -->
+  <div style="margin-top: 40px; padding-top: 24px; border-top: 1px solid #e5e7eb;">
+    <a href="{{ routes.root_url }}" style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; background: #111827; color: #ffffff; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 0.95rem;">
+      &larr; Return to Home
+    </a>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Collection Main View",
+  "tag": "section",
+  "class": "section-main-collection"
+}
+{% endschema %}

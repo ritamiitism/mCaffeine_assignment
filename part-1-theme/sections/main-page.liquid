@@ -1,0 +1,40 @@
+<div class="page-detail-view" style="max-width: 900px; margin: 0 auto; padding: 28px 16px 60px;">
+  <!-- Prominent Back to Home button -->
+  <div style="margin-bottom: 24px;">
+    <a href="{{ routes.root_url }}" style="display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: #1a1a1a; font-size: 0.95rem; font-weight: 600; padding: 8px 18px; border-radius: 999px; background: #f3f4f6; border: 1px solid #e5e7eb; transition: all 0.2s;">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="19" y1="12" x2="5" y2="12"></line>
+        <polyline points="12 19 5 12 12 5"></polyline>
+      </svg>
+      &larr; Back to Home
+    </a>
+  </div>
+
+  <div style="background: #ffffff; border: 1px solid rgba(0,0,0,0.08); border-radius: 16px; padding: 40px 32px; box-shadow: 0 4px 16px rgba(0,0,0,0.04);">
+    <span style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #6b7280;">Store Guide & Page</span>
+    <h1 style="margin: 10px 0 24px; font-size: clamp(1.8rem, 3.5vw, 2.4rem); font-weight: 700; color: #111827;">{{ page.title }}</h1>
+
+    <div class="rte" style="color: #374151; font-size: 1.05rem; line-height: 1.7; border-top: 1px solid #e5e7eb; padding-top: 24px;">
+      {%- if page.content != blank -%}
+        {{ page.content }}
+      {%- else -%}
+        <p>Welcome to <strong>{{ page.title }}</strong>. We are committed to crafting clean, potent, caffeinated personal care essentials engineered to awaken your skin and hair.</p>
+        <p>If you have questions regarding this page, reach out anytime to our customer care team.</p>
+      {%- endif -%}
+    </div>
+
+    <div style="margin-top: 36px; padding-top: 20px; border-top: 1px solid #e5e7eb;">
+      <a href="{{ routes.root_url }}" style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; background: #111827; color: #ffffff; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 0.95rem;">
+        &larr; Return to Home
+      </a>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Page Main View",
+  "tag": "section",
+  "class": "section-main-page"
+}
+{% endschema %}

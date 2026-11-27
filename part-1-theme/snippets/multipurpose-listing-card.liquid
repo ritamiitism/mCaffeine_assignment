@@ -53,10 +53,20 @@
       endif
     when 'article'
       assign card_title = item.title
+      if block != blank and block.settings.custom_title != blank
+        assign card_title = block.settings.custom_title
+      endif
       assign card_url = item.url
       assign card_image = item.image
+      if block != blank and block.settings.custom_image != blank
+        assign card_image = block.settings.custom_image
+      endif
       if show_description
-        assign card_description = item.excerpt_or_content | strip_html | strip | truncatewords: 20
+        if block != blank and block.settings.custom_excerpt != blank
+          assign card_description = block.settings.custom_excerpt | strip_html | strip | truncatewords: 20
+        elsif item.excerpt_or_content != blank
+          assign card_description = item.excerpt_or_content | strip_html | strip | truncatewords: 20
+        endif
       endif
     when 'page'
       assign card_title = item.title
@@ -94,31 +104,62 @@
     class="mpl-card__media{% if card_image == blank %} mpl-card__media--placeholder{% endif %}"
     style="--mpl-card-ratio: {{ image_ratio | default: '4/3' }};"
   >
-    {%- if card_image != blank -%}
-      {{
-        card_image
-        | image_url: width: 960
-        | image_tag:
-          loading: 'lazy',
-          decoding: 'async',
-          widths: '240, 360, 480, 640, 800, 960',
-          sizes: sizes_attr,
-          alt: card_image_alt,
-          class: 'mpl-card__img'
-      }}
+    {%- if card_url != blank and card_url != '#' -%}
+      <a class="mpl-card__media-link" href="{{ card_url }}" aria-label="{{ card_title | escape }}">
+        {%- if card_image != blank -%}
+          {{
+            card_image
+            | image_url: width: 960
+            | image_tag:
+              loading: 'lazy',
+              decoding: 'async',
+              widths: '240, 360, 480, 640, 800, 960',
+              sizes: sizes_attr,
+              alt: card_image_alt,
+              class: 'mpl-card__img'
+          }}
+        {%- else -%}
+          <svg
+            class="mpl-card__placeholder-icon"
+            viewBox="0 0 64 64"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <rect x="8" y="12" width="48" height="40" rx="4" stroke="currentColor" stroke-width="2" />
+            <circle cx="23" cy="26" r="4" stroke="currentColor" stroke-width="2" />
+            <path d="M12 46L26 32L36 42L43 35L52 46" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        {%- endif -%}
+      </a>
     {%- else -%}
-      <svg
-        class="mpl-card__placeholder-icon"
-        viewBox="0 0 64 64"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        aria-hidden="true"
-        focusable="false"
-      >
-        <rect x="8" y="12" width="48" height="40" rx="4" stroke="currentColor" stroke-width="2" />
-        <circle cx="23" cy="26" r="4" stroke="currentColor" stroke-width="2" />
-        <path d="M12 46L26 32L36 42L43 35L52 46" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-      </svg>
+      {%- if card_image != blank -%}
+        {{
+          card_image
+          | image_url: width: 960
+          | image_tag:
+            loading: 'lazy',
+            decoding: 'async',
+            widths: '240, 360, 480, 640, 800, 960',
+            sizes: sizes_attr,
+            alt: card_image_alt,
+            class: 'mpl-card__img'
+        }}
+      {%- else -%}
+        <svg
+          class="mpl-card__placeholder-icon"
+          viewBox="0 0 64 64"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <rect x="8" y="12" width="48" height="40" rx="4" stroke="currentColor" stroke-width="2" />
+          <circle cx="23" cy="26" r="4" stroke="currentColor" stroke-width="2" />
+          <path d="M12 46L26 32L36 42L43 35L52 46" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      {%- endif -%}
     {%- endif -%}
 
     {%- if card_badge != blank -%}
