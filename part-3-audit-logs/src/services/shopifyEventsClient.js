@@ -28,10 +28,6 @@ export const GET_STORE_EVENTS_QUERY = `#graphql
                 id
                 title
               }
-              ... on OnlineStoreTheme {
-                id
-                name
-              }
             }
           }
         }
