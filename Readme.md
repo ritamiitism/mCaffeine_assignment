@@ -1,3 +1,12 @@
+<img width="1535" height="697" alt="image" src="https://github.com/user-attachments/assets/c0dda063-43a0-407d-a2cf-58c61212e939" />
+<img width="1535" height="675" alt="image" src="https://github.com/user-attachments/assets/27aca9ad-e436-4046-825c-58ef5e75ca77" />
+<img width="1532" height="636" alt="image" src="https://github.com/user-attachments/assets/e859977a-c848-464a-bd84-8ccd2d51090e" />
+
+
+
+
+
+
 # Shopify Technical Assignment — Full-Stack & Architecture Suite
 
 A comprehensive three-part Shopify engineering solution covering reusable storefront theme development, GraphQL-powered product & inventory management APIs, and a centralized multi-store activity & audit logging platform.
