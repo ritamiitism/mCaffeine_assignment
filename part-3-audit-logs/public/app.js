@@ -37,8 +37,32 @@ const els = {
   btnOpenConnect: document.getElementById('btnOpenConnect'),
   btnCloseConnect: document.getElementById('btnCloseConnect'),
   connectForm: document.getElementById('connectForm'),
+  connectError: document.getElementById('connectError'),
+  btnSubmitConnect: document.getElementById('btnSubmitConnect'),
+  eventModal: document.getElementById('eventModal'),
+  eventBackdrop: document.getElementById('eventBackdrop'),
+  btnOpenEventModal: document.getElementById('btnOpenEventModal'),
+  btnCloseEventModal: document.getElementById('btnCloseEventModal'),
+  eventForm: document.getElementById('eventForm'),
+  eventShopDomain: document.getElementById('eventShopDomain'),
+  eventError: document.getElementById('eventError'),
+  btnSubmitEvent: document.getElementById('btnSubmitEvent'),
+  btnSyncAll: document.getElementById('btnSyncAll'),
   btnSeedDemo: document.getElementById('btnSeedDemo'),
+  statusToast: document.getElementById('statusToast'),
 };
+
+let toastTimer = null;
+function showToast(message, type = 'success') {
+  if (!els.statusToast) return;
+  els.statusToast.textContent = message;
+  els.statusToast.className = `toast toast--${type}`;
+  els.statusToast.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    els.statusToast.hidden = true;
+  }, 4500);
+}
 
 function istInputToUtcIso(localDateStr) {
   if (!localDateStr) return '';
@@ -81,6 +105,7 @@ async function fetchStores() {
 
   const prevSelected = els.filterStore.value;
   els.filterStore.replaceChildren(new Option('All connected stores', ''));
+  if (els.eventShopDomain) els.eventShopDomain.replaceChildren();
   els.storesList.replaceChildren();
 
   if (state.stores.length === 0) {
@@ -91,17 +116,32 @@ async function fetchStores() {
 
   for (const store of state.stores) {
     els.filterStore.appendChild(new Option(`${store.store_name} (${store.shop_domain})`, store.id));
+    if (els.eventShopDomain) {
+      els.eventShopDomain.appendChild(
+        new Option(`${store.store_name} (${store.shop_domain})`, store.shop_domain)
+      );
+    }
 
     const chip = document.createElement('div');
-    chip.className = 'store-chip';
+    const isSelected = prevSelected === store.id;
+    chip.className = isSelected ? 'store-chip store-chip--active' : 'store-chip';
+    chip.title = 'Click to filter activity feed by this store';
+    chip.style.cursor = 'pointer';
+    chip.addEventListener('click', (e) => {
+      if (e.target.closest('button')) return;
+      els.filterStore.value = els.filterStore.value === store.id ? '' : store.id;
+      onFilterChanged();
+      fetchStores();
+    });
 
     const info = document.createElement('div');
     info.appendChild(makeTextEl('strong', '', store.store_name));
+    const syncMeta = store.last_synced_at_ist ? ` • Synced: ${store.last_synced_at_ist}` : '';
     info.appendChild(
       makeTextEl(
         'div',
         'store-chip__meta',
-        `${store.shop_domain} • ${store.installation_status}`
+        `${store.shop_domain} • ${store.installation_status}${syncMeta}`
       )
     );
     chip.appendChild(info);
@@ -109,14 +149,23 @@ async function fetchStores() {
     if (store.has_token) {
       const syncBtn = makeTextEl('button', 'btn btn--secondary btn--xs', 'Sync Events API');
       syncBtn.type = 'button';
-      syncBtn.addEventListener('click', async () => {
+      syncBtn.addEventListener('click', async (e) => {
+        e.stopPropagation();
         syncBtn.disabled = true;
         syncBtn.textContent = 'Syncing...';
         try {
-          await fetch(`/api/stores/${encodeURIComponent(store.id)}/sync-events`, {
+          const syncRes = await fetch(`/api/stores/${encodeURIComponent(store.id)}/sync-events`, {
             method: 'POST',
           });
+          const syncJson = await syncRes.json().catch(() => ({}));
+          if (!syncRes.ok) {
+            throw new Error(syncJson?.error?.message || `Sync failed (${syncRes.status})`);
+          }
+          const count = syncJson?.meta?.syncedCount ?? 0;
+          showToast(`Synced ${count} new event(s) from ${store.shop_domain}`, 'success');
           await refreshAll();
+        } catch (err) {
+          showToast(err.message || 'Failed to sync store events', 'error');
         } finally {
           syncBtn.disabled = false;
           syncBtn.textContent = 'Sync Events API';
@@ -214,13 +263,14 @@ async function fetchActivities() {
 
       // Diff
       const tdDiff = document.createElement('td');
+      const diffStatus = item.diff_status || 'unavailable';
       const hasDiff =
-        item.diff_status === 'available' || item.diff_status === 'created_snapshot';
+        diffStatus === 'available' || diffStatus === 'created_snapshot';
       tdDiff.appendChild(
         makeTextEl(
           'span',
           hasDiff ? 'badge badge--diff' : 'badge',
-          item.diff_status.replace(/_/g, ' ')
+          diffStatus.replace(/_/g, ' ')
         )
       );
       tr.appendChild(tdDiff);
@@ -334,6 +384,7 @@ async function refreshAll() {
   await Promise.all([fetchSummary(), fetchActivities()]);
 }
 
+let sseRefreshTimer = null;
 function initSse() {
   const source = new EventSource('/api/activities/stream');
   source.addEventListener('connected', () => {
@@ -341,8 +392,11 @@ function initSse() {
     els.sseStatus.className = 'status-pill status-pill--live';
   });
   source.addEventListener('activity', () => {
-    fetchSummary();
-    fetchActivities();
+    clearTimeout(sseRefreshTimer);
+    sseRefreshTimer = setTimeout(() => {
+      fetchSummary();
+      fetchActivities();
+    }, 250);
   });
   source.onerror = () => {
     els.sseStatus.textContent = 'SSE Reconnecting...';
@@ -350,9 +404,17 @@ function initSse() {
   };
 }
 
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if (els.detailDrawer && !els.detailDrawer.hidden) els.detailDrawer.hidden = true;
+  if (els.connectModal && !els.connectModal.hidden) els.connectModal.hidden = true;
+  if (els.eventModal && !els.eventModal.hidden) els.eventModal.hidden = true;
+});
+
 let searchTimer = null;
 const onFilterChanged = () => {
   state.offset = 0;
+  fetchStores();
   fetchSummary();
   fetchActivities();
 };
@@ -405,6 +467,7 @@ els.drawerBackdrop.addEventListener('click', () => {
 });
 
 els.btnOpenConnect.addEventListener('click', () => {
+  if (els.connectError) els.connectError.hidden = true;
   els.connectModal.hidden = false;
 });
 els.btnCloseConnect.addEventListener('click', () => {
@@ -416,34 +479,155 @@ els.connectBackdrop.addEventListener('click', () => {
 
 els.connectForm.addEventListener('submit', async (e) => {
   e.preventDefault();
-  const fd = new FormData(els.connectForm);
-  const body = Object.fromEntries(fd.entries());
-  for (const k of Object.keys(body)) {
-    if (!body[k]) delete body[k];
+  if (els.connectError) els.connectError.hidden = true;
+  if (els.btnSubmitConnect) {
+    els.btnSubmitConnect.disabled = true;
+    els.btnSubmitConnect.textContent = 'Connecting...';
   }
-  const res = await fetch('/api/stores/connect', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-  if (res.ok) {
+  try {
+    const fd = new FormData(els.connectForm);
+    const body = Object.fromEntries(fd.entries());
+    for (const k of Object.keys(body)) {
+      if (!body[k]) delete body[k];
+    }
+    const res = await fetch('/api/stores/connect', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(json?.error?.message || `Could not connect store (${res.status})`);
+    }
+    const store = json.data;
+    if (store?.id && body.access_token) {
+      await fetch(`/api/stores/${encodeURIComponent(store.id)}/sync-events`, {
+        method: 'POST',
+      }).catch(() => {});
+    }
     els.connectForm.reset();
     els.connectModal.hidden = true;
+    showToast(`Connected store ${store?.shop_domain || ''}`, 'success');
     await refreshAll();
+  } catch (err) {
+    if (els.connectError) {
+      els.connectError.textContent = err.message || 'Failed to connect store';
+      els.connectError.hidden = false;
+    } else {
+      showToast(err.message || 'Failed to connect store', 'error');
+    }
+  } finally {
+    if (els.btnSubmitConnect) {
+      els.btnSubmitConnect.disabled = false;
+      els.btnSubmitConnect.textContent = 'Connect Store';
+    }
   }
 });
+
+if (els.btnOpenEventModal) {
+  els.btnOpenEventModal.addEventListener('click', () => {
+    if (els.eventError) els.eventError.hidden = true;
+    if (state.stores.length === 0) {
+      showToast('Connect a store or seed demo data first before logging an event.', 'error');
+      return;
+    }
+    els.eventModal.hidden = false;
+  });
+}
+if (els.btnCloseEventModal) {
+  els.btnCloseEventModal.addEventListener('click', () => {
+    els.eventModal.hidden = true;
+  });
+}
+if (els.eventBackdrop) {
+  els.eventBackdrop.addEventListener('click', () => {
+    els.eventModal.hidden = true;
+  });
+}
+if (els.eventForm) {
+  els.eventForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (els.eventError) els.eventError.hidden = true;
+    if (els.btnSubmitEvent) {
+      els.btnSubmitEvent.disabled = true;
+      els.btnSubmitEvent.textContent = 'Logging...';
+    }
+    try {
+      const fd = new FormData(els.eventForm);
+      const body = Object.fromEntries(fd.entries());
+      body.resource_type = body.category;
+      body.resource_id = `manual-${Date.now()}`;
+      body.source = 'Master Logs Dashboard UI';
+      const res = await fetch('/api/activities/log', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(json?.error?.message || `Failed to log event (${res.status})`);
+      }
+      els.eventForm.reset();
+      els.eventModal.hidden = true;
+      showToast('Activity logged and broadcast via SSE!', 'success');
+      await refreshAll();
+    } catch (err) {
+      if (els.eventError) {
+        els.eventError.textContent = err.message || 'Failed to log event';
+        els.eventError.hidden = false;
+      }
+    } finally {
+      if (els.btnSubmitEvent) {
+        els.btnSubmitEvent.disabled = false;
+        els.btnSubmitEvent.textContent = 'Log Event';
+      }
+    }
+  });
+}
+
+if (els.btnSyncAll) {
+  els.btnSyncAll.addEventListener('click', async () => {
+    els.btnSyncAll.disabled = true;
+    els.btnSyncAll.textContent = 'Syncing...';
+    try {
+      const res = await fetch('/api/stores/sync-all', { method: 'POST' });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(json?.error?.message || 'Sync failed');
+      }
+      const total = json?.meta?.totalSynced ?? 0;
+      const checked = json?.meta?.storesChecked ?? 0;
+      showToast(`Checked ${checked} live store(s), synced ${total} new event(s).`, 'success');
+      await refreshAll();
+    } catch (err) {
+      showToast(err.message || 'Failed to sync live stores', 'error');
+    } finally {
+      els.btnSyncAll.disabled = false;
+      els.btnSyncAll.textContent = 'Sync Live Events';
+    }
+  });
+}
 
 els.btnSeedDemo.addEventListener('click', async () => {
   els.btnSeedDemo.disabled = true;
   els.btnSeedDemo.textContent = 'Seeding...';
   try {
-    await fetch('/api/demo/seed', { method: 'POST' });
+    const res = await fetch('/api/demo/seed', { method: 'POST' });
+    if (!res.ok) {
+      const json = await res.json().catch(() => ({}));
+      throw new Error(json?.error?.message || 'Seed failed');
+    }
+    showToast('Demo stores & activities seeded.', 'success');
     await refreshAll();
+  } catch (err) {
+    showToast(err.message || 'Failed to seed demo data', 'error');
   } finally {
     els.btnSeedDemo.disabled = false;
     els.btnSeedDemo.textContent = 'Seed Multi-Store Demo';
   }
 });
 
-refreshAll();
+refreshAll().catch((err) => {
+  showToast(`Could not load dashboard data: ${err.message}`, 'error');
+});
 initSse();

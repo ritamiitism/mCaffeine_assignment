@@ -5,6 +5,17 @@ import dotenv from 'dotenv';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
+const packageRoot = path.resolve(__dirname, '../..');
+
+function resolveDbPath(rawPath) {
+  if (rawPath === undefined) {
+    return path.resolve(packageRoot, 'data/master-logs.db');
+  }
+  const trimmed = String(rawPath).trim();
+  if (!trimmed || trimmed === ':memory:') return trimmed || ':memory:';
+  return path.isAbsolute(trimmed) ? trimmed : path.resolve(packageRoot, trimmed);
+}
+
 export function loadConfig(overrides = {}) {
   const env = { ...process.env, ...overrides };
 
@@ -17,10 +28,7 @@ export function loadConfig(overrides = {}) {
     port: Number(env.PORT) || 4100,
     nodeEnv: env.NODE_ENV || 'development',
     logLevel: env.LOG_LEVEL || 'info',
-    sqliteDbPath:
-      env.SQLITE_DB_PATH !== undefined
-        ? env.SQLITE_DB_PATH
-        : path.resolve(__dirname, '../../data/master-logs.db'),
+    sqliteDbPath: resolveDbPath(env.SQLITE_DB_PATH),
     encryptionKey: (env.ENCRYPTION_KEY || 'dev_only_master_logs_encryption_key_change_me').trim(),
     shopifyWebhookSecret: (env.SHOPIFY_WEBHOOK_SECRET || '').trim(),
     shopifyApiVersion: (env.SHOPIFY_API_VERSION || '2026-01').trim(),

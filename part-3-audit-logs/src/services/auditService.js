@@ -19,6 +19,12 @@ const TOPIC_MAP = {
   'themes/update': { category: 'theme_code', resourceType: 'theme', action: 'updated' },
   'themes/publish': { category: 'theme_code', resourceType: 'theme', action: 'published' },
   'themes/delete': { category: 'theme_code', resourceType: 'theme', action: 'deleted' },
+  'articles/create': { category: 'blog_article', resourceType: 'article', action: 'created' },
+  'articles/update': { category: 'blog_article', resourceType: 'article', action: 'updated' },
+  'articles/delete': { category: 'blog_article', resourceType: 'article', action: 'deleted' },
+  'blogs/create': { category: 'blog_article', resourceType: 'blog', action: 'created' },
+  'blogs/update': { category: 'blog_article', resourceType: 'blog', action: 'updated' },
+  'blogs/delete': { category: 'blog_article', resourceType: 'blog', action: 'deleted' },
 };
 
 const SUBJECT_CATEGORY_MAP = {
@@ -555,6 +561,55 @@ export function createAuditService({
         value: '-20.0',
         value_type: 'percentage',
         created_at: new Date(Date.now() - 45000).toISOString(),
+      },
+    });
+
+    await ingestShopifyWebhook({
+      shopDomain: storeA.shop_domain,
+      topic: 'blogs/create',
+      deliveryId: `demo-blog-create-${Date.now()}`,
+      payload: {
+        id: 55001,
+        title: 'mCaffeine Journal',
+        handle: 'mcaffeine-journal',
+        created_at: new Date(Date.now() - 30000).toISOString(),
+        updated_at: new Date(Date.now() - 30000).toISOString(),
+      },
+    });
+
+    await ingestShopifyWebhook({
+      shopDomain: storeA.shop_domain,
+      topic: 'articles/create',
+      deliveryId: `demo-article-create-${Date.now()}`,
+      payload: {
+        id: 44001,
+        title: 'The Benefits of Coffee for Skin',
+        handle: 'benefits-of-coffee-for-skin',
+        blog_id: 55001,
+        author: 'Ritam Karmakar',
+        tags: 'skincare, coffee, benefits',
+        published_at: new Date(Date.now() - 25000).toISOString(),
+        created_at: new Date(Date.now() - 25000).toISOString(),
+        updated_at: new Date(Date.now() - 25000).toISOString(),
+        body_html: '<p>Coffee is rich in antioxidants...</p>',
+      },
+    });
+
+    await ingestShopifyWebhook({
+      shopDomain: storeB.shop_domain,
+      topic: 'articles/update',
+      deliveryId: `demo-article-update-${Date.now()}`,
+      payload: {
+        id: 44002,
+        title: 'Winter Skincare Routine with mCaffeine',
+        handle: 'winter-skincare-routine',
+        blog_id: 55002,
+        author: 'Product Team',
+        tags: 'winter, skincare, routine',
+        published_at: new Date(Date.now() - 20000).toISOString(),
+        created_at: new Date(Date.now() - 22000).toISOString(),
+        updated_at: new Date(Date.now() - 20000).toISOString(),
+        body_html: '<p>Keep your skin glowing this winter...</p>',
       },
     });
 

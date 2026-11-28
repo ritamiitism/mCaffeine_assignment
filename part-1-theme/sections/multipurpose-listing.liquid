@@ -21,6 +21,11 @@
   assign rendered_count = 0
   assign cta_href = section.settings.cta_url
 
+  assign selected_blog = section.settings.blog
+  if selected_blog == blank
+    assign selected_blog = blogs['news'] | default: blogs['blog'] | default: blogs['journal'] | default: blogs['articles'] | default: blogs['stories']
+  endif
+
   if cta_href == blank
     if content_type == 'products' and section.settings.product_collection != blank
       assign cta_href = section.settings.product_collection.url
@@ -28,8 +33,8 @@
       assign cta_href = routes.all_products_collection_url
     elsif content_type == 'collections'
       assign cta_href = routes.collections_url
-    elsif content_type == 'articles' and section.settings.blog != blank
-      assign cta_href = section.settings.blog.url
+    elsif content_type == 'articles' and selected_blog != blank
+      assign cta_href = selected_blog.url
     endif
   endif
 -%}
@@ -106,21 +111,27 @@
         {%- endfor -%}
       {%- endif -%}
 
-      {%- if rendered_count == 0 -%}
-        {%- for col in collections -%}
-          {%- if rendered_count >= max_items -%}{%- break -%}{%- endif -%}
-          {%- if col.handle == 'frontpage' or col.title == 'Home page' -%}{%- continue -%}{%- endif -%}
+      {%- if rendered_count == 0 and request.design_mode -%}
+        {%- comment -%}Design-mode only: show skeleton cards so the merchant sees the section layout.{%- endcomment -%}
+        {%- for i in (1..desktop_cols) -%}
           {%- assign rendered_count = rendered_count | plus: 1 -%}
           <li class="mpl-item" data-mpl-item>
-            {%- render 'multipurpose-listing-card',
-              card_type: 'collection',
-              item: col,
-              show_description: show_description,
-              show_date: show_date,
-              show_metafield_badge: show_metafield_badge,
-              sizes_attr: sizes_attr,
-              image_ratio: image_ratio
-            -%}
+            <article class="mpl-card mpl-card--collection" style="pointer-events: none;">
+              <div class="mpl-card__media mpl-card__media--placeholder" style="--mpl-card-ratio: {{ image_ratio | default: '4/3' }};">
+                <svg class="mpl-card__placeholder-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="width: 48px; height: 48px; opacity: 0.35;">
+                  <rect x="10" y="10" width="44" height="44" rx="4" stroke="currentColor" stroke-width="2"/>
+                  <circle cx="24" cy="24" r="5" stroke="currentColor" stroke-width="2"/>
+                </svg>
+              </div>
+              <div class="mpl-card__body">
+                <h3 class="mpl-card__title">
+                  <span class="mpl-card__title-text">Collection title {{ forloop.index }}</span>
+                </h3>
+                {%- if show_description -%}
+                  <p class="mpl-card__description">Add collections in the section settings to display them here.</p>
+                {%- endif -%}
+              </div>
+            </article>
           </li>
         {%- endfor -%}
       {%- endif -%}
@@ -128,26 +139,44 @@
     {%- when 'articles' -%}
       {%- for block in section.blocks -%}
         {%- if rendered_count >= max_items -%}{%- break -%}{%- endif -%}
-        {%- if block.type != 'article_item' -%}{%- continue -%}{%- endif -%}
-        {%- assign target_article = block.settings.article -%}
-        {%- if target_article == blank or target_article.title == blank -%}{%- continue -%}{%- endif -%}
-        {%- assign rendered_count = rendered_count | plus: 1 -%}
-        <li class="mpl-item" data-mpl-item {{ block.shopify_attributes }}>
-          {%- render 'multipurpose-listing-card',
-            card_type: 'article',
-            item: target_article,
-            block: block,
-            show_description: show_description,
-            show_date: show_date,
-            show_metafield_badge: show_metafield_badge,
-            sizes_attr: sizes_attr,
-            image_ratio: image_ratio
-          -%}
-        </li>
+        {%- if block.type == 'article_item' -%}
+          {%- assign target_article = block.settings.article -%}
+          {%- if target_article == blank or target_article.title == blank -%}{%- continue -%}{%- endif -%}
+          {%- assign rendered_count = rendered_count | plus: 1 -%}
+          <li class="mpl-item" data-mpl-item {{ block.shopify_attributes }}>
+            {%- render 'multipurpose-listing-card',
+              card_type: 'article',
+              item: target_article,
+              block: block,
+              show_description: show_description,
+              show_date: show_date,
+              show_metafield_badge: show_metafield_badge,
+              sizes_attr: sizes_attr,
+              image_ratio: image_ratio
+            -%}
+          </li>
+        {%- elsif block.type == 'blog_item' -%}
+          {%- assign target_blog = block.settings.blog -%}
+          {%- if target_blog == blank or target_blog.articles.size == 0 -%}{%- continue -%}{%- endif -%}
+          {%- for article in target_blog.articles -%}
+            {%- if rendered_count >= max_items -%}{%- break -%}{%- endif -%}
+            {%- assign rendered_count = rendered_count | plus: 1 -%}
+            <li class="mpl-item" data-mpl-item {{ block.shopify_attributes }}>
+              {%- render 'multipurpose-listing-card',
+                card_type: 'article',
+                item: article,
+                show_description: show_description,
+                show_date: show_date,
+                show_metafield_badge: show_metafield_badge,
+                sizes_attr: sizes_attr,
+                image_ratio: image_ratio
+              -%}
+            </li>
+          {%- endfor -%}
+        {%- endif -%}
       {%- endfor -%}
 
       {%- if rendered_count == 0 -%}
-        {%- assign selected_blog = section.settings.blog | default: blogs['news'] -%}
         {%- if selected_blog != blank and selected_blog.articles.size > 0 -%}
           {%- for article in selected_blog.articles -%}
             {%- if rendered_count >= max_items -%}{%- break -%}{%- endif -%}
@@ -480,7 +509,8 @@
           "value": "pages",
           "label": "Pages"
         }
-      ]
+      ],
+      "info": "Choose what to display. Use the blocks below to add / remove individual items."
     },
     {
       "type": "collection",
@@ -507,7 +537,7 @@
     {
       "type": "link_list",
       "id": "page_menu",
-      "label": "Pages menu (optional fallback when no Page blocks are added)"
+      "label": "Pages menu (fallback when no Page blocks added)"
     },
     {
       "type": "range",
@@ -588,10 +618,6 @@
           "label": "1 card + peek next"
         },
         {
-          "value": "1.5",
-          "label": "1.5 cards"
-        },
-        {
           "value": "2",
           "label": "2 cards"
         }
@@ -622,10 +648,6 @@
           "label": "Landscape (4:3)"
         },
         {
-          "value": "4/5",
-          "label": "Portrait (4:5)"
-        },
-        {
           "value": "16/9",
           "label": "Widescreen (16:9)"
         }
@@ -651,7 +673,7 @@
       "type": "checkbox",
       "id": "show_metafield_badge",
       "label": "Show custom metafield badge (Products & Collections)",
-      "default": true
+      "default": false
     },
     {
       "type": "header",
@@ -692,12 +714,6 @@
     },
     {
       "type": "color",
-      "id": "card_background_color",
-      "label": "Card background color",
-      "default": "#F7F7F7"
-    },
-    {
-      "type": "color",
       "id": "accent_color",
       "label": "Accent / button color",
       "default": "#1A1A1A"
@@ -721,28 +737,6 @@
       "step": 4,
       "unit": "px",
       "default": 48
-    },
-    {
-      "type": "header",
-      "content": "Backend integration (optional)"
-    },
-    {
-      "type": "checkbox",
-      "id": "enable_live_sync",
-      "label": "Sync live price & stock from Part 2 Backend API",
-      "default": false
-    },
-    {
-      "type": "text",
-      "id": "backend_api_url",
-      "label": "Backend API or App Proxy URL",
-      "info": "Example: /apps/product-manager/products or http://localhost:4000/api/storefront/products"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_live_stock",
-      "label": "Show live stock count badge when available",
-      "default": false
     }
   ],
   "blocks": [
@@ -769,6 +763,17 @@
           "type": "textarea",
           "id": "custom_excerpt",
           "label": "Custom description override (optional)"
+        }
+      ]
+    },
+    {
+      "type": "blog_item",
+      "name": "Blog feed",
+      "settings": [
+        {
+          "type": "blog",
+          "id": "blog",
+          "label": "Blog"
         }
       ]
     },

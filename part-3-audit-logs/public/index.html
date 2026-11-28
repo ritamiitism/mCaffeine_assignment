@@ -18,10 +18,14 @@
 
       <div class="topbar__actions">
         <span id="sseStatus" class="status-pill status-pill--connecting">SSE Connecting...</span>
+        <button type="button" id="btnSyncAll" class="btn btn--secondary">Sync Live Events</button>
+        <button type="button" id="btnOpenEventModal" class="btn btn--secondary">+ Log Event</button>
         <button type="button" id="btnSeedDemo" class="btn btn--secondary">Seed Multi-Store Demo</button>
         <button type="button" id="btnOpenConnect" class="btn btn--primary">+ Connect Store</button>
       </div>
     </header>
+
+    <div id="statusToast" class="toast" hidden role="status" aria-live="polite"></div>
 
     <main class="layout">
       <section class="summary-grid" aria-label="Audit summary metrics">
@@ -221,8 +225,68 @@
           <span>Webhook Signing Secret (optional override)</span>
           <input type="password" name="webhook_secret" placeholder="Leave blank to use server default" />
         </label>
+        <div id="connectError" class="form-error" hidden role="alert"></div>
         <div class="modal__footer">
-          <button type="submit" class="btn btn--primary">Connect Store</button>
+          <button type="submit" id="btnSubmitConnect" class="btn btn--primary">Connect Store</button>
+        </div>
+      </form>
+    </div>
+
+    <div id="eventModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="eventModalTitle">
+      <div class="modal__backdrop" id="eventBackdrop"></div>
+      <form id="eventForm" class="modal__card">
+        <div class="modal__header">
+          <h2 id="eventModalTitle">Log / Simulate Activity Event</h2>
+          <button type="button" id="btnCloseEventModal" class="btn btn--ghost">Close</button>
+        </div>
+        <label class="field">
+          <span>Target Store</span>
+          <select name="shop_domain" id="eventShopDomain" required></select>
+        </label>
+        <label class="field">
+          <span>Category</span>
+          <select name="category" required>
+            <option value="product">product</option>
+            <option value="collection">collection</option>
+            <option value="blog_article">blog_article</option>
+            <option value="page">page</option>
+            <option value="discount">discount</option>
+            <option value="theme_code">theme_code</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Action</span>
+          <select name="action" required>
+            <option value="created">created</option>
+            <option value="updated">updated</option>
+            <option value="deleted">deleted</option>
+            <option value="published">published</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Resource Name</span>
+          <input type="text" name="resource_name" placeholder="e.g. Coffee Face Wash" required />
+        </label>
+        <label class="field">
+          <span>Description</span>
+          <input type="text" name="description" placeholder="e.g. Updated product price or published article" required />
+        </label>
+        <label class="field">
+          <span>Actor Name</span>
+          <input type="text" name="actor_name" value="Ritam Karmakar" required />
+        </label>
+        <label class="field">
+          <span>Actor Type</span>
+          <select name="actor_type" required>
+            <option value="staff">staff</option>
+            <option value="app">app</option>
+            <option value="api">api</option>
+            <option value="ci_pipeline">ci_pipeline</option>
+          </select>
+        </label>
+        <div id="eventError" class="form-error" hidden role="alert"></div>
+        <div class="modal__footer">
+          <button type="submit" id="btnSubmitEvent" class="btn btn--primary">Log Event</button>
         </div>
       </form>
     </div>

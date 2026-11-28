@@ -1,8 +1,21 @@
 import { Router } from 'express';
-import { activityFilterSchema, validateBody } from '../validation/schemas.js';
+import { activityFilterSchema, customAppEventSchema, validateBody } from '../validation/schemas.js';
 
 export function createActivityRoutes({ auditService }) {
   const router = Router();
+
+  router.post('/log', (req, res, next) => {
+    try {
+      const payload = validateBody(customAppEventSchema, req.body);
+      const activity = auditService.ingestCustomAppEvent(payload);
+      res.status(201).json({
+        success: true,
+        data: activity,
+      });
+    } catch (err) {
+      next(err);
+    }
+  });
 
   router.get('/summary', (req, res) => {
     const summary = auditService.getSummary(req.query.storeId || undefined);

@@ -32,6 +32,30 @@ export function createStoreRoutes({ auditService }) {
     }
   });
 
+  router.post('/sync-all', async (req, res, next) => {
+    try {
+      const stores = auditService.listStores().filter((s) => s.has_token);
+      const results = [];
+      let totalSynced = 0;
+      for (const store of stores) {
+        try {
+          const result = await auditService.syncShopifyEventsForStore(store.id);
+          totalSynced += result.syncedCount;
+          results.push({ storeId: store.id, shopDomain: store.shop_domain, syncedCount: result.syncedCount });
+        } catch (err) {
+          results.push({ storeId: store.id, shopDomain: store.shop_domain, error: err.message });
+        }
+      }
+      res.status(200).json({
+        success: true,
+        data: results,
+        meta: { storesChecked: stores.length, totalSynced },
+      });
+    } catch (err) {
+      next(err);
+    }
+  });
+
   router.post('/:id/sync-events', async (req, res, next) => {
     try {
       const result = await auditService.syncShopifyEventsForStore(req.params.id);
